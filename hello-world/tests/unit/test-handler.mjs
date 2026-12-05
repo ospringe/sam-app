@@ -4,22 +4,19 @@
 
 import { lambdaHandler } from "../../app.mjs";
 import { expect } from "chai";
-import * as app from "../../app.mjs";
 var event, context;
 
 describe("Tests index", function () {
-  it("verifies intentional deployment failure", async () => {
-    let caughtError;
+  it("verifies successful response", async () => {
+    const result = await lambdaHandler(event, context);
 
-    try {
-      await app.lambdaHandler({}, {});
-    } catch (err) {
-      caughtError = err;
-    }
+    expect(result).to.be.an("object");
+    expect(result.statusCode).to.equal(200);
+    expect(result.body).to.be.an("string");
 
-    expect(caughtError).to.be.an("error");
-    expect(caughtError.message).to.equal(
-      "This will cause a deployment rollback"
-    );
+    let response = JSON.parse(result.body);
+
+    expect(response).to.be.an("object");
+    expect(response.message).to.be.equal("I'm using canary deployments");
   });
 });
